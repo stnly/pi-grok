@@ -8,5 +8,6 @@
     "pi.auth",
     "pi.providers",
     "pi.secrets"
-  ]
+  ],
+  "icon": "auto_awesome"
 }

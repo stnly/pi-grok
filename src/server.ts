@@ -38,13 +38,21 @@ import {
 import {
 	CLI_PROXY_BASE_URL,
 	applyDiscoveredModels,
+	discoveryStatus,
 	onCatalogUpdated,
 	refreshCatalogNow,
 	resolveModels,
 	triggerDiscovery,
 } from "../models.js";
 import { loginDeviceCode, refresh as refreshOAuth } from "../oauth.js";
-import { GROK_PROVIDER, GROK_PROVIDER_NAME, GrokKind, grokModel, grokModelInfo } from "./contract.ts";
+import {
+	GROK_PROVIDER,
+	GROK_PROVIDER_NAME,
+	GROK_SIGN_IN_METHOD,
+	GrokKind,
+	grokModel,
+	grokModelInfo,
+} from "./contract.ts";
 import { messages } from "./messages.ts";
 import { piGrokPlugin } from "./plugin.ts";
 
@@ -101,6 +109,20 @@ function grokRows(): ModelInfo[] {
 	return applyDiscoveredModels(resolveModels()).map(grokModelInfo);
 }
 
+function parseCredential(value: unknown): GrokCredential {
+	const parsed = value as Partial<GrokCredential> | null;
+	if (
+		parsed === null ||
+		typeof parsed !== "object" ||
+		typeof parsed.access !== "string" ||
+		typeof parsed.refresh !== "string" ||
+		typeof parsed.expires !== "number"
+	) {
+		throw new Error("credential is incomplete");
+	}
+	return parsed as GrokCredential;
+}
+
 async function readCredential(
 	secrets: Reference<typeof Secrets>,
 	provider: ProviderId,
@@ -122,11 +144,7 @@ async function readCredential(
 		throw error;
 	}
 	try {
-		const parsed = JSON.parse(raw) as Partial<GrokCredential>;
-		if (typeof parsed.access !== "string" || typeof parsed.refresh !== "string" || typeof parsed.expires !== "number") {
-			throw new Error("stored credential is incomplete");
-		}
-		return parsed as GrokCredential;
+		return parseCredential(JSON.parse(raw));
 	} catch (error) {
 		throw grokError(messages.message("notSignedIn"), error instanceof Error ? error.message : String(error));
 	}
@@ -142,7 +160,7 @@ async function freshCredential(
 	if (credential.expires > Date.now() + 5 * 60 * 1000) return credential;
 	let refreshed: GrokCredential;
 	try {
-		refreshed = (await refreshOAuth(credential as never)) as unknown as GrokCredential;
+		refreshed = parseCredential(await refreshOAuth(credential));
 	} catch (error) {
 		throw grokError(messages.message("refreshFailed"), error instanceof Error ? error.message : String(error));
 	}
@@ -155,33 +173,55 @@ async function freshCredential(
 	return refreshed;
 }
 
+async function credentialOf(
+	store: Reference<typeof GrokStore>,
+	provider: ProviderId,
+	ctx: Ctx<PiRoamPrincipal>,
+): Promise<GrokCredential> {
+	const token = await store.token({ provider }, ctx);
+	if (token === null) throw grokError(messages.message("notSignedIn"), "");
+	const secrets = await ctx.get(Secrets, {});
+	return freshCredential(secrets, provider, token, ctx);
+}
+
 const GrokFlow: CredentialFlow = {
 	flow,
-	methods: [{ method: "oauth", label: messages.message("signInLabel") }],
+	methods: [{ method: GROK_SIGN_IN_METHOD, label: messages.message("signInLabel") }],
 	failures: "own",
 	run: async (interaction, { method }) => {
-		if (method !== "oauth") throw new Error(`pi-grok: xAI has no sign-in by ${method}`);
-		const callbacks = {
+		if (method !== GROK_SIGN_IN_METHOD) throw new Error(`pi-grok: xAI has no sign-in by ${method}`);
+		const callbacks: Parameters<typeof loginDeviceCode>[0] = {
 			signal: interaction.signal,
-			onAuth: (info: { url: string; instructions?: string }) =>
-				interaction.notify({ type: "auth_url", url: info.url, instructions: info.instructions }),
-			onDeviceCode: (info: {
-				userCode: string;
-				verificationUri: string;
-				intervalSeconds?: number;
-				expiresInSeconds?: number;
-			}) =>
+			onAuth: (info) =>
+				interaction.notify({
+					type: "auth_url",
+					url: info.url,
+					...(info.instructions === undefined ? {} : { instructions: info.instructions }),
+				}),
+			onDeviceCode: (info) =>
 				interaction.notify({
 					type: "device_code",
 					userCode: info.userCode,
 					verificationUri: info.verificationUri,
-					intervalSeconds: info.intervalSeconds,
-					expiresInSeconds: info.expiresInSeconds,
+					...(info.intervalSeconds === undefined ? {} : { intervalSeconds: info.intervalSeconds }),
+					...(info.expiresInSeconds === undefined ? {} : { expiresInSeconds: info.expiresInSeconds }),
+				}),
+			onPrompt: (prompt) =>
+				interaction.prompt({
+					type: "text",
+					message: prompt.message,
+					...(prompt.placeholder === undefined ? {} : { placeholder: prompt.placeholder }),
+				}),
+			onSelect: (prompt) =>
+				interaction.prompt({
+					type: "select",
+					message: prompt.message,
+					options: prompt.options,
 				}),
 			onManualCodeInput: () =>
 				interaction.prompt({ type: "manual_code", message: "Paste the code from xAI" }),
 		};
-		const credential = await loginDeviceCode(callbacks as never);
+		const credential = await loginDeviceCode(callbacks);
 		return credential as unknown as JsonValue;
 	},
 };
@@ -240,9 +280,11 @@ export default defineFacet((host, self) => {
 			rows: modelRows(own, rows),
 			refreshedAt,
 			refresh: async ({ token }: { token: string }, ctx: Ctx<PiRoamPrincipal>) => {
-				const models = await refreshCatalogNow(token, ctx.abortSignal);
-				rowsSource.set(models.map(grokModelInfo));
-				refreshedSource.set({ kind: "refreshed", at: Date.now() as EpochMs });
+				await refreshCatalogNow(token, ctx.abortSignal);
+				const status = discoveryStatus();
+				if (status.lastError !== null) {
+					throw grokError(messages.message("refreshFailed"), status.lastError);
+				}
 				return null;
 			},
 		};
@@ -260,17 +302,14 @@ export default defineFacet((host, self) => {
 					([signedIn]): ModelProviderInfo => ({
 						providerType: GROK_PROVIDER,
 						providerName: GROK_PROVIDER_NAME,
-						method: "oauth",
+						method: GROK_SIGN_IN_METHOD,
 						status: signedIn ? "signedIn" : "signInAgain",
 						catalog: { kind: "listed" },
 					}),
 				),
 				models: object.list("models", catalog.rows).value,
 				authorize: async (_args, ctx) => {
-					const token = await store.token({ provider }, ctx);
-					if (token === null) throw grokError(messages.message("notSignedIn"), "");
-					const secrets = await ctx.get(Secrets, {});
-					const credential = await freshCredential(secrets, provider, token, ctx);
+					const credential = await credentialOf(store, provider, ctx);
 					triggerDiscovery(credential.access, CLI_PROXY_BASE_URL);
 					return {
 						auth: { apiKey: credential.access, baseUrl: CLI_PROXY_BASE_URL },
@@ -288,7 +327,12 @@ export default defineFacet((host, self) => {
 						async (credential) => ({ value: credential, metadata: {} }),
 						ctx,
 					);
-					await store.setToken({ provider, token }, ctx);
+					try {
+						await store.setToken({ provider, token }, ctx);
+					} catch (error) {
+						await secrets.remove({ thing: provider, token }, ctx).catch(() => undefined);
+						throw error;
+					}
 					if (previous !== null && previous !== token) {
 						await secrets.remove({ thing: provider, token: previous }, ctx).catch(() => undefined);
 					}
@@ -300,12 +344,12 @@ export default defineFacet((host, self) => {
 					}
 					return null;
 				},
-				modelsRefreshedAt: catalog.refreshedAt,
+				modelsRefreshedAt: object.derive(
+					[catalog.refreshedAt, store.signedIn],
+					([refreshed, signedIn]): ModelsRefreshedAt => (signedIn ? refreshed : { kind: "none" }),
+				),
 				refreshModels: async (_args, ctx) => {
-					const token = await store.token({ provider }, ctx);
-					if (token === null) throw grokError(messages.message("notSignedIn"), "");
-					const secrets = await ctx.get(Secrets, {});
-					const credential = await freshCredential(secrets, provider, token, ctx);
+					const credential = await credentialOf(store, provider, ctx);
 					await catalog.refresh({ token: credential.access }, ctx);
 					return null;
 				},

@@ -14,6 +14,14 @@ export const GROK_PROVIDER_NAME = "xAI (SuperGrok Subscription)";
 export const GROK_BASE_URL = "https://cli-chat-proxy.grok.com/v1";
 export const GROK_SIGN_IN_METHOD = "oauth";
 
+export interface GrokCostTier {
+	inputTokensAbove: number;
+	input: number;
+	output: number;
+	cacheRead: number;
+	cacheWrite: number;
+}
+
 export interface GrokModelSpec {
 	id: string;
 	name: string;
@@ -24,7 +32,7 @@ export interface GrokModelSpec {
 		output: number;
 		cacheRead: number;
 		cacheWrite: number;
-		tiers?: unknown[];
+		tiers?: GrokCostTier[];
 	};
 	contextWindow: number;
 	maxTokens: number;
@@ -48,12 +56,13 @@ export function grokModel(provider: string, spec: GrokModelSpec): Model<Api> {
 }
 
 export function grokModelInfo(spec: GrokModelSpec): ModelInfo {
+	const { input, output, cacheRead, cacheWrite } = spec.cost;
 	return {
 		model: spec.id as ModelId,
 		name: spec.name,
 		reasoning: spec.reasoning,
 		contextWindow: spec.contextWindow,
-		cost: spec.cost,
+		cost: { input, output, cacheRead, cacheWrite },
 	};
 }
 

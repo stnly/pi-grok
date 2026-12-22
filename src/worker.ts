@@ -4,10 +4,8 @@ import {
 	type AssistantMessageEventStream,
 	type Model,
 	type Provider,
-	type ProviderStreams,
 	type SimpleStreamOptions,
 	type StreamOptions,
-	type TranscriptContext,
 	mergeHeaders,
 	openAIResponsesApi,
 } from "@earendil-works/pi-roam/v1/worker";
@@ -20,22 +18,27 @@ export default defineFacet((_host, self) => {
 	self.contribute(ModelProviderCode, [{ kind: GrokKind.name, load: async () => grokProvider() }]);
 });
 
-function streamGrok(
-	api: ProviderStreams,
-	model: Model<Api>,
-	context: TranscriptContext,
-	options: SimpleStreamOptions | undefined,
-): AssistantMessageEventStream {
+type GrokRequestOptions = Pick<StreamOptions, "headers" | "sessionId" | "onPayload">;
+
+function grokRequestOptions(model: Model<Api>, options: GrokRequestOptions | undefined) {
 	const sessionId = options?.sessionId;
 	const fresh = buildProxyHeaders(model.id);
 	const grokHeaders = mergeHeaders(fresh, sessionId ? { "x-grok-conv-id": sessionId } : {});
 	const headers = mergeHeaders(options?.headers, grokHeaders);
-	return api.streamSimple(model, context, {
-		...options,
+	const previous = options?.onPayload;
+	return {
 		headers,
-		onPayload: (payload) =>
-			sanitizePayload(payload as Record<string, unknown>, model.id, sessionId, model.reasoning === true),
-	});
+		onPayload: (payload: unknown, sent: Model<Api>) => {
+			const cleaned = sanitizePayload(
+				payload as Record<string, unknown>,
+				model.id,
+				sessionId,
+				model.reasoning === true,
+			);
+			if (previous === undefined) return cleaned;
+			return Promise.resolve(previous(cleaned, sent)).then((result) => result ?? cleaned);
+		},
+	};
 }
 
 export function grokProvider(): Provider {
@@ -45,8 +48,9 @@ export function grokProvider(): Provider {
 		name: GROK_PROVIDER_NAME,
 		auth: { apiKey: { name: GROK_PROVIDER_NAME, resolve: async () => ({ auth: {} }) } },
 		getModels: () => applyDiscoveredModels(resolveModels()).map((spec) => grokModel(GROK_PROVIDER, spec)),
-		stream: (model, context, options?: StreamOptions) =>
-			streamGrok(api, model, context, options as SimpleStreamOptions | undefined),
-		streamSimple: (model, context, options) => streamGrok(api, model, context, options),
+		stream: (model, context, options?: StreamOptions): AssistantMessageEventStream =>
+			api.stream(model, context, { ...options, ...grokRequestOptions(model, options) }),
+		streamSimple: (model, context, options?: SimpleStreamOptions): AssistantMessageEventStream =>
+			api.streamSimple(model, context, { ...options, ...grokRequestOptions(model, options) }),
 	};
 }
