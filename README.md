@@ -14,8 +14,7 @@ Log in once through your browser. Tokens refresh on their own. No API keys or bi
   <a href="#models">Models</a> &bull;
   <a href="#commands">Commands</a> &bull;
   <a href="#search-tools">Search</a> &bull;
-  <a href="#configuration">Config</a> &bull;
-  <a href="#remote--ssh">SSH</a>
+  <a href="#configuration">Config</a>
 </p>
 
 ## Requirements
@@ -148,18 +147,6 @@ Domain filters take bare hostnames, up to 5 per call, and `allowed_domains` and 
 | `PI_XAI_X_WEB_SEARCH` | `true` |
 | `PI_XAI_WEB_SEARCH_MODEL` | `PI_XAI_X_SEARCH_MODEL`, else highest `grok-M.N` |
 | `PI_XAI_SEARCH_REASONING_EFFORT` | `low`; `default` omits the reasoning field |
-
-## Remote / SSH
-
-The default device-code flow needs no port forwarding. Run `/login` on the remote machine, open the verification link in your local browser, and enter the code.
-
-For the browser callback flow (`PI_XAI_LOGIN_METHOD=callback`), forward port 56121:
-
-```bash
-ssh -N -L 56121:127.0.0.1:56121 user@remote-host
-```
-
-If the callback port cannot be forwarded, pi-grok shows a paste prompt. Complete login in the browser and paste the final `http://127.0.0.1:.../callback?code=...` URL back into pi.
 
 ## Uninstall
 
