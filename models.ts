@@ -12,8 +12,8 @@ import {
 	loadCachedCatalog,
 	writeCachedCatalog,
 } from "./catalog-cache.js";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { join } from "node:path";
+import { agentDir } from "./paths.js";
 import { readFile } from "node:fs/promises";
 
 // From the xAI pricing page. The base rate covers prompts under 200k tokens.
@@ -63,7 +63,7 @@ export const CLI_PROXY_BASE_URL = "https://cli-chat-proxy.grok.com/v1";
  * the unit tests outside a pi install). */
 function defaultCatalogCachePath(): string {
 	try {
-		return join(getAgentDir(), "cache", "pi-grok", "models.json");
+		return join(agentDir(), "cache", "pi-grok", "models.json");
 	} catch {
 		return "";
 	}

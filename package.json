@@ -24,7 +24,8 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": ">=0.74.0",
-    "@earendil-works/pi-coding-agent": ">=0.74.0"
+    "@earendil-works/pi-coding-agent": ">=0.74.0",
+    "@earendil-works/pi-roam": "^1.10.0"
   },
   "author": "stnly",
   "license": "MIT",
@@ -37,6 +38,10 @@
     "@earendil-works/pi-coding-agent": "^1.3.0",
     "@earendil-works/pi-tui": "^0.99.2",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "@earendil-works/pi-roam": "^1.10.0"
+  },
+  "exports": {
+    "./contract": "./src/contract.ts"
   }
 }

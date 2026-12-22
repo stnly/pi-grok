@@ -1,0 +1,66 @@
+import type { Api, Model } from "@earendil-works/pi-roam/v1";
+import { obj } from "@earendil-works/pi-roam/v1";
+import {
+	type ModelId,
+	type ModelInfo,
+	ModelProvider,
+	type ProviderTypeId,
+} from "@earendil-works/pi-roam/v1/providers";
+import { piGrokPlugin } from "./plugin.ts";
+
+/** pi-ai's provider id for the OAuth Grok provider. */
+export const GROK_PROVIDER = "xai-oauth" as ProviderTypeId;
+export const GROK_PROVIDER_NAME = "xAI (SuperGrok Subscription)";
+export const GROK_BASE_URL = "https://cli-chat-proxy.grok.com/v1";
+export const GROK_SIGN_IN_METHOD = "oauth";
+
+export interface GrokModelSpec {
+	id: string;
+	name: string;
+	reasoning: boolean;
+	input: ("text" | "image")[];
+	cost: {
+		input: number;
+		output: number;
+		cacheRead: number;
+		cacheWrite: number;
+		tiers?: unknown[];
+	};
+	contextWindow: number;
+	maxTokens: number;
+	thinkingLevelMap?: Record<string, string | null>;
+}
+
+export function grokModel(provider: string, spec: GrokModelSpec): Model<Api> {
+	return {
+		id: spec.id,
+		name: spec.name,
+		api: "openai-responses" as Api,
+		provider,
+		baseUrl: GROK_BASE_URL,
+		reasoning: spec.reasoning,
+		input: spec.input,
+		cost: spec.cost,
+		contextWindow: spec.contextWindow,
+		maxTokens: spec.maxTokens,
+		...(spec.thinkingLevelMap ? { thinkingLevelMap: spec.thinkingLevelMap } : {}),
+	} as Model<Api>;
+}
+
+export function grokModelInfo(spec: GrokModelSpec): ModelInfo {
+	return {
+		model: spec.id as ModelId,
+		name: spec.name,
+		reasoning: spec.reasoning,
+		contextWindow: spec.contextWindow,
+		cost: spec.cost,
+	};
+}
+
+export const GrokKind = piGrokPlugin.thing("provider", {
+	implements: ModelProvider,
+	version: 1,
+	seed: { name: GROK_PROVIDER_NAME, input: {} },
+	input: obj({}),
+	ticks: {},
+});

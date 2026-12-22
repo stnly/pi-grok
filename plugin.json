@@ -1,0 +1,12 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "pi-grok",
+  "version": "0.13.1",
+  "title": "pi-grok",
+  "description": "xAI Grok OAuth provider for Pi Roam: sign in with SuperGrok or X Premium, list Grok models, and route requests through the CLI chat proxy.",
+  "requires": [
+    "pi.auth",
+    "pi.providers",
+    "pi.secrets"
+  ]
+}

@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="assets/pi-grok.jpg" width="720" alt="pi-grok — Pi · Grok">
-</p>
-
 # pi-grok
+
+xAI Grok OAuth provider for Pi Roam. Sign in with SuperGrok or X Premium, list Grok models, and route requests through the CLI chat proxy.
 
 xAI Grok OAuth provider for [pi](https://pi.dev). Use your SuperGrok subscription with OAuth.
 
@@ -12,7 +10,7 @@ Brings Grok models into pi using the official xAI OAuth 2.0 flow with PKCE. Your
 
 ## Requirements
 
-- pi v0.74.0 or later
+- pi v0.74.0 or later (or Pi Roam 1.10.0 or later for the plugin)
 - xAI SuperGrok subscription
 
 ## Install
@@ -34,6 +32,10 @@ git clone https://github.com/stnly/pi-grok ~/.pi/agent/extensions/pi-grok
 ```
 /reload
 ```
+
+## Pi Roam
+
+pi-grok is also a Pi Roam plugin. It registers the `xai-oauth` model provider, seeds one provider thing per Pi, and contributes the OAuth sign-in flow and Settings page. Install the folder as a plugin source in Pi Roam, then apply or restart the plugin.
 
 ## Uninstall
 
@@ -254,3 +256,8 @@ pi-grok/
 ## License
 
 MIT
+
+
+<p align="center">
+  <img src="assets/pi-grok.jpg" width="720" alt="pi-grok — Pi · Grok">
+</p>

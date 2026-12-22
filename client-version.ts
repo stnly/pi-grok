@@ -21,8 +21,8 @@ import { readFileSync } from "node:fs";
 import { mkdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { readBoundedText, safeFetch } from "./safe-fetch.js";
+import { agentDir } from "./paths.js";
 
 /** Shipped floor. Used when the cache is empty and no fetch has succeeded. */
 export const CLIENT_VERSION_FLOOR = "1.0.46";
@@ -47,9 +47,7 @@ interface VersionRecord {
 
 function versionCachePath(): string {
 	try {
-		const dir = getAgentDir();
-		if (!dir) return "";
-		return join(dir, "cache", "pi-grok", "version.json");
+		return join(agentDir(), "cache", "pi-grok", "version.json");
 	} catch {
 		return "";
 	}

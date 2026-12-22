@@ -1,8 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@earendil-works/pi-coding-agent", () => ({
-	getAgentDir: () => process.env.PI_GROK_TEST_AGENT_DIR ?? "",
-}));
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -90,6 +87,16 @@ describe("FALLBACK_MODELS", () => {
 });
 
 describe("buildProxyHeaders", () => {
+	let headersDir: string;
+	beforeEach(async () => {
+		headersDir = await mkdtemp(join(tmpdir(), "pi-grok-headers-"));
+		process.env.PI_CODING_AGENT_DIR = headersDir;
+	});
+	afterEach(async () => {
+		delete process.env.PI_CODING_AGENT_DIR;
+		await rm(headersDir, { recursive: true, force: true });
+	});
+
 	it("carries the client identity, version, mode, and auth headers the proxy expects", () => {
 		const h = buildProxyHeaders();
 		// User-Agent and client identifier identify the client product; the
@@ -121,22 +128,15 @@ describe("buildProxyHeaders", () => {
 		// The headers stored on a model are a snapshot from registration. A
 		// request has to call buildProxyHeaders again to see a version that
 		// landed in version.json afterwards, so resolve it per call.
-		const dir = await mkdtemp(join(tmpdir(), "pi-grok-headers-"));
-		process.env.PI_GROK_TEST_AGENT_DIR = dir;
-		try {
-			expect(buildProxyHeaders()["x-grok-client-version"]).toBe("1.0.46");
-			await mkdir(join(dir, "cache", "pi-grok"), { recursive: true });
-			await writeFile(join(dir, "cache", "pi-grok", "version.json"), JSON.stringify({
-				version: "1.2.3",
-				fetchedAt: Date.now(),
-			}));
-			const next = buildProxyHeaders("grok-4.7");
-			expect(next["x-grok-client-version"]).toBe("1.2.3");
-			expect(next["User-Agent"]).toMatch(/^grok-shell\/1\.2\.3 /);
-		} finally {
-			delete process.env.PI_GROK_TEST_AGENT_DIR;
-			await rm(dir, { recursive: true, force: true });
-		}
+		expect(buildProxyHeaders()["x-grok-client-version"]).toBe("1.0.46");
+		await mkdir(join(headersDir, "cache", "pi-grok"), { recursive: true });
+		await writeFile(join(headersDir, "cache", "pi-grok", "version.json"), JSON.stringify({
+			version: "1.2.3",
+			fetchedAt: Date.now(),
+		}));
+		const next = buildProxyHeaders("grok-4.7");
+		expect(next["x-grok-client-version"]).toBe("1.2.3");
+		expect(next["User-Agent"]).toMatch(/^grok-shell\/1\.2\.3 /);
 	});
 });
 

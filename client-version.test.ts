@@ -3,10 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@earendil-works/pi-coding-agent", () => ({
-	getAgentDir: () => process.env.PI_GROK_TEST_AGENT_DIR ?? "",
-}));
-
 import { CLIENT_VERSION_FLOOR, compareVersions, resetClientVersionForTests, resolveClientVersion } from "./client-version.js";
 
 describe("compareVersions", () => {
@@ -28,14 +24,14 @@ describe("resolveClientVersion", () => {
 
 	beforeEach(async () => {
 		tmpDir = await mkdtemp(join(tmpdir(), "pi-grok-version-"));
-		process.env.PI_GROK_TEST_AGENT_DIR = tmpDir;
+		process.env.PI_CODING_AGENT_DIR = tmpDir;
 		delete process.env.PI_XAI_CLIENT_VERSION;
 		resetClientVersionForTests();
 		globalThis.fetch = vi.fn(async () => new Response("not called", { status: 500 })) as typeof fetch;
 	});
 
 	afterEach(async () => {
-		delete process.env.PI_GROK_TEST_AGENT_DIR;
+		delete process.env.PI_CODING_AGENT_DIR;
 		delete process.env.PI_XAI_CLIENT_VERSION;
 		globalThis.fetch = originalFetch;
 		await rm(tmpDir, { recursive: true, force: true });
