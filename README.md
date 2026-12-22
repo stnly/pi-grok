@@ -150,8 +150,16 @@ Domain filters take bare hostnames, up to 5 per call, and `allowed_domains` and 
 
 ## Uninstall
 
+Pi:
+
 ```bash
 pi remove git:github.com/stnly/pi-grok
+```
+
+Pi Roam:
+
+```bash
+pi-roam plugin remove git:github.com/stnly/pi-grok
 ```
 
 ## Credits
