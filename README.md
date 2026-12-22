@@ -24,9 +24,7 @@ Log in once through your browser. Tokens refresh on their own. No API keys or bi
 - [pi](https://pi.dev) v0.74.0 or later
 - Pi Roam 1.10.0 or later for the plugin
 
-## Install
-
-### Pi install
+## Pi install
 
 ```bash
 pi install git:github.com/stnly/pi-grok@v0.13.1
@@ -44,23 +42,7 @@ Or clone it manually:
 git clone https://github.com/stnly/pi-grok ~/.pi/agent/extensions/pi-grok
 ```
 
-### Pi Roam install
-
-```bash
-pi-roam plugin install git:github.com/stnly/pi-grok@v0.13.1 --yes
-```
-
-From a local checkout:
-
-```bash
-pi-roam plugin install ~/src/pi-grok --yes
-```
-
-After editing a local plugin, run `pi-roam apply` to rebuild and reload it.
-
-## Quick start
-
-### Pi quick start
+## Pi quick start
 
 Log in:
 
@@ -78,7 +60,21 @@ Pick a model:
 
 `Ctrl+P` cycles models.
 
-### Pi Roam quick start
+## Pi Roam install
+
+```bash
+pi-roam plugin install git:github.com/stnly/pi-grok@v0.13.1 --yes
+```
+
+From a local checkout:
+
+```bash
+pi-roam plugin install ~/src/pi-grok --yes
+```
+
+After editing a local plugin, run `pi-roam apply` to rebuild and reload it.
+
+## Pi Roam quick start
 
 Open `+ New → Model provider`, choose **xAI (pi-grok)**, and sign in with the device code. The provider page shows the model list, catalog refresh, and prompt cache settings. Pick a Grok model in a session's model picker after sign-in.
 
