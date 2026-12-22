@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/pi-grok.jpg" width="720" alt="pi-grok — Pi · Grok">
+</p>
+
 # pi-grok
 
 xAI Grok OAuth provider for Pi Roam. Sign in with SuperGrok or X Premium, list Grok models, and route requests through the CLI chat proxy.
@@ -257,7 +261,3 @@ pi-grok/
 
 MIT
 
-
-<p align="center">
-  <img src="assets/pi-grok.jpg" width="720" alt="pi-grok — Pi · Grok">
-</p>

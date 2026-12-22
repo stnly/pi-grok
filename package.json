@@ -11,7 +11,7 @@
     "grok-oauth"
   ],
   "type": "module",
-  "main": "index.ts",
+  "main": "src/pi/index.ts",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,7 +19,7 @@
   },
   "pi": {
     "extensions": [
-      "./index.ts"
+      "./src/pi/index.ts"
     ]
   },
   "peerDependencies": {
