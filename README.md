@@ -15,7 +15,7 @@ Log in once through your browser. Tokens refresh on their own. No API keys or bi
   <a href="#pi-roam-quick-start">Pi Roam quick start</a> &bull;
   <a href="#models">Models</a> &bull;
   <a href="#commands">Commands</a> &bull;
-  <a href="#x-search">X Search</a> &bull;
+  <a href="#search-tools">Search tools</a> &bull;
   <a href="#configuration">Configuration</a> &bull;
   <a href="#remote--ssh">Remote / SSH</a>
 </p>
@@ -107,7 +107,9 @@ export PI_XAI_OAUTH_MODELS="grok-4.7,grok-4.5"
 
 If your organization enforces Zero Data Retention, `/xai-privacy` reports that the setting is locked.
 
-## X Search
+## Search tools
+
+### x_search
 
 The `x_search` tool lets any model search X. It is enabled by default. Disable it with:
 
@@ -120,6 +122,16 @@ By default the tool uses the highest `grok-M.N` model in the catalog, or `grok-4
 ```bash
 export PI_XAI_X_SEARCH_MODEL=grok-4.6
 ```
+
+### x_web_search
+
+The `x_web_search` tool lets any model search the web through xAI's server-side web search and returns an answer with cited sources. It is enabled by default. Disable it with:
+
+```bash
+export PI_XAI_X_WEB_SEARCH=false
+```
+
+Domain filters take bare hostnames, up to 5 per call, and `allowed_domains` and `excluded_domains` cannot be combined. The model comes from `PI_XAI_WEB_SEARCH_MODEL`, then `PI_XAI_X_SEARCH_MODEL`, then the highest `grok-M.N` model. Search reasoning defaults to low effort; set `PI_XAI_SEARCH_REASONING_EFFORT` to `low`, `medium`, `high`, or `default`.
 
 ## Configuration
 
@@ -137,6 +149,9 @@ export PI_XAI_X_SEARCH_MODEL=grok-4.6
 | `XAI_OAUTH_TOKEN` | unset; skips OAuth and uses a raw token |
 | `PI_XAI_X_SEARCH` | `true` |
 | `PI_XAI_X_SEARCH_MODEL` | highest `grok-M.N`, else `grok-4.7` |
+| `PI_XAI_X_WEB_SEARCH` | `true` |
+| `PI_XAI_WEB_SEARCH_MODEL` | `PI_XAI_X_SEARCH_MODEL`, else highest `grok-M.N` |
+| `PI_XAI_SEARCH_REASONING_EFFORT` | `low`; `default` omits the reasoning field |
 
 ## Remote / SSH
 

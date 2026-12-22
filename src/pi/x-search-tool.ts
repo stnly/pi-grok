@@ -13,7 +13,13 @@ export function resolveSearchModel(): string {
         .sort((a, b) => Number(a[1]) - Number(b[1]) || Number(a[2]) - Number(b[2]));
     return ranked.at(-1)?.[0] ?? SEARCH_MODEL_FALLBACK;
 }
-const SEARCH_MAX_RESPONSE_BYTES = 256 * 1024;
+export function resolveSearchReasoning(): { effort: string } | undefined {
+    const raw = (process.env.PI_XAI_SEARCH_REASONING_EFFORT ?? "low").trim().toLowerCase();
+    if (raw === "default")
+        return undefined;
+    return { effort: raw === "low" || raw === "medium" || raw === "high" ? raw : "low" };
+}
+export const SEARCH_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const SEARCH_TIMEOUT_MS = 120000;
 interface XSearchResult {
     answer: string;
@@ -56,11 +62,14 @@ export async function callXSearch(apiKey: string, baseUrl: string, query: string
     if (options?.toDate)
         xSearchTool.to_date = options.toDate;
     const model = resolveSearchModel();
-    const payload = {
+    const payload: Record<string, unknown> = {
         model,
         input: [{ role: "user", content: query }],
         tools: [xSearchTool],
         store: false };
+    const reasoning = resolveSearchReasoning();
+    if (reasoning)
+        payload.reasoning = reasoning;
     const response = await safeFetch(`${baseUrl}/responses`, {
         method: "POST",
         headers: {

@@ -9,6 +9,7 @@ import { sanitizePayload } from "./sanitize.js";
 import { loadStreamOpenAIResponses } from "./streamer.js";
 import { XaiOAuthError } from "./http.js";
 import { registerXSearchTool } from "./x-search-tool.js";
+import { registerWebSearchTool } from "./web-search-tool.js";
 import { fetchUsage, formatUsageBlock, XaiUsageError } from "./account.js";
 const streamSimpleOpenAIResponses = await loadStreamOpenAIResponses();
 function streamGrok(model: Model<Api>, context: Context, options?: SimpleStreamOptions): AssistantMessageEventStream {
@@ -103,6 +104,9 @@ export default function (pi: ExtensionAPI) {
     });
     if ((process.env.PI_XAI_X_SEARCH ?? "true").toLowerCase() !== "false") {
         registerXSearchTool(pi);
+    }
+    if ((process.env.PI_XAI_X_WEB_SEARCH ?? "true").toLowerCase() !== "false") {
+        registerWebSearchTool(pi);
     }
     pi.registerCommand("xai-status", {
         description: "Show xAI Grok account, privacy, and model status",
