@@ -1,10 +1,10 @@
 import type { Api, Model } from "@earendil-works/pi-roam/v1";
-import { obj, opt } from "@earendil-works/pi-roam/v1";
+import { editor, obj, opt } from "@earendil-works/pi-roam/v1";
 import { AttemptId } from "@earendil-works/pi-roam/v1/auth";
 import { type ModelId, type ModelInfo, ModelProvider, type ProviderTypeId } from "@earendil-works/pi-roam/v1/providers";
 import { piGrokPlugin } from "./plugin.ts";
 export const GROK_PROVIDER = "xai-oauth" as ProviderTypeId;
-export const GROK_PROVIDER_NAME = "xAI (SuperGrok Subscription)";
+export const GROK_PROVIDER_NAME = "xAI (pi-grok)";
 export const GROK_BASE_URL = "https://cli-chat-proxy.grok.com/v1";
 export const GROK_SIGN_IN_METHOD = "oauth";
 export interface GrokCostTier {
@@ -56,12 +56,12 @@ export function grokModelInfo(spec: GrokModelSpec): ModelInfo {
 export const GrokKind = piGrokPlugin.thing("provider", {
     implements: ModelProvider,
     version: 1,
-    seed: { name: GROK_PROVIDER_NAME, input: {} },
+    make: { atLeast: editor, for: "people" },
     input: obj({ attempt: opt(AttemptId) }),
     ticks: {} });
 export const messages = piGrokPlugin.messages({
     en: {
-        kindTitle: "xAI (SuperGrok Subscription)",
+        kindTitle: "xAI (pi-grok)",
         signInLabel: "Sign in with SuperGrok or X Premium",
         signInNeeded: "Sign in to xAI",
         notSignedIn: "Sign in to xAI first",

@@ -163,7 +163,7 @@ export function formatStatusBlock(parts: {
         lines.push("xAI: XAI_OAUTH_TOKEN env bypass (no auto-refresh)");
     }
     else if (tokenSource === "none") {
-        lines.push("xAI: not logged in. Run /login, choose xAI (SuperGrok Subscription).");
+        lines.push("xAI: not logged in. Run /login, choose xAI (pi-grok).");
         return lines.join("\n");
     }
     lines.push(`Models: ${modelCount} available`);

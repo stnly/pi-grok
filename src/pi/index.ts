@@ -41,7 +41,7 @@ export default function (pi: ExtensionAPI) {
         usesCallbackServer: boolean;
     } : never;
     const oauthConfig: XaiOAuthConfig = {
-        name: "xAI (SuperGrok Subscription)",
+        name: "xAI (pi-grok)",
         usesCallbackServer: true,
         async login(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {
             return oauth.login(callbacks);
@@ -81,7 +81,7 @@ export default function (pi: ExtensionAPI) {
     };
     const registerXaiProvider = (list: XaiModelConfig[]) => {
         pi.registerProvider("xai-oauth", {
-            name: "xAI (SuperGrok Subscription)",
+            name: "xAI (pi-grok)",
             baseUrl,
             apiKey: "$XAI_OAUTH_TOKEN",
             api: "openai-responses",
@@ -143,7 +143,7 @@ export default function (pi: ExtensionAPI) {
                 token = undefined;
             }
             if (!token) {
-                ctx.ui.notify("xAI: not logged in. Run /login, choose xAI (SuperGrok Subscription).", "warning");
+                ctx.ui.notify("xAI: not logged in. Run /login, choose xAI (pi-grok).", "warning");
                 return;
             }
             const parsed = parsePrivacyArg(args);
@@ -198,7 +198,7 @@ export default function (pi: ExtensionAPI) {
                 token = undefined;
             }
             if (!token) {
-                ctx.ui.notify("xAI: not logged in. Run /login, choose xAI (SuperGrok Subscription).", "warning");
+                ctx.ui.notify("xAI: not logged in. Run /login, choose xAI (pi-grok).", "warning");
                 return;
             }
             try {

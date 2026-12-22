@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, until } from "@earendil-works/pi-roam/v1";
-import { OneThing } from "@earendil-works/pi-roam/v1/server";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { kindServer } from "@earendil-works/pi-roam/v1/testing";
 import { applyDiscoveredModels, resolveModels } from "../../src/pi/models.js";
 import { GROK_BASE_URL, GROK_PROVIDER, GrokKind, grokModel, grokModelInfo } from "../../src/contract.ts";
@@ -9,20 +8,16 @@ import { piGrokPlugin } from "../../src/plugin.ts";
 import server from "../../src/server.ts";
 import { grokProvider } from "../../src/worker.ts";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-test("seeds the xAI provider thing and lists the fallback models before sign-in", async () => {
+test("makes the xAI provider thing and lists the fallback models before sign-in", async () => {
     const k = await kindServer({ name: piGrokPlugin.name, root: ROOT, server }, GrokKind, context);
     try {
-        const id = await k.host.root(async (ctx) => {
-            const one = await ctx.get(OneThing, { kind: GrokKind.name });
-            return until(one.thing, (value) => value !== "", ctx);
-        }, context);
-        expect(id).not.toBe("");
+        const id = await k.thingIn(k.pi, "xAI (pi-grok)", {});
         const ann = await k.person("Ann");
         await k.role(k.pi, id, { kind: "person", person: ann.person }, "viewer");
         await k.holding(ann, k.pi, id, async (ref) => {
             expect(ref.info.value).toMatchObject({
                 providerType: GROK_PROVIDER,
-                providerName: "xAI (SuperGrok Subscription)",
+                providerName: "xAI (pi-grok)",
                 method: "oauth",
                 status: "signInAgain",
                 catalog: { kind: "listed" } });
