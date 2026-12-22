@@ -252,6 +252,22 @@ export default defineFacet((host, self) => {
                 promptCache: promptCache.value,
                 setPromptCache: (change, ctx) => setPromptCache(promptCache, change, ctx) };
         },
+        making: async ({ thing: provider, input, by }, ctx) => {
+            if (input.attempt === undefined)
+                return;
+            if (by.kind !== "person" || by.person === undefined)
+                throw invalid("args", "pi-grok: a person signs in", { message: messages.message("signInNeeded") });
+            const store = await ctx.get(GrokStore, {});
+            const secrets = await ctx.get(Secrets, {});
+            const { token } = await saveSignInCredential({ person: by.person, attempt: input.attempt, flow, thing: provider, binding: "unbound" }, async (credential) => ({ value: credential, metadata: {} }), ctx);
+            try {
+                await store.setToken({ provider, token }, ctx);
+            }
+            catch (error) {
+                await secrets.remove({ thing: provider, token }, ctx).catch(() => undefined);
+                throw error;
+            }
+        },
         deleted: async (provider, ctx) => {
             const store = await ctx.get(GrokStore, {});
             await store.clearToken({ provider }, ctx);

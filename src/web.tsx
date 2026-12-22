@@ -1,10 +1,12 @@
-import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { defineFacet, type InputOf, Translations } from "@earendil-works/pi-roam/v1";
+import type { AttemptId } from "@earendil-works/pi-roam/v1/auth";
 import { flowOf } from "@earendil-works/pi-roam/v1/auth";
 import { Stack, Text } from "@earendil-works/elanor-react";
-import { AutoAwesomeIcon, ErrorLine, RowList, type ThingSettingsProps, thingPage, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { SignInForm } from "@earendil-works/pi-roam/v1/web/auth";
+import { AutoAwesomeIcon, ErrorLine, type MakeProps, RowList, type ThingSettingsProps, thingPage, useAction, useMakeState, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { SignInForm, SignInResume } from "@earendil-works/pi-roam/v1/web/auth";
 import { ModelsRefreshedRow, ModelsRow, PromptCacheSettings } from "@earendil-works/pi-roam/v1/web/providers";
-import { GROK_SIGN_IN_METHOD, GrokKind, messages } from "./contract.ts";
+import { useState } from "react";
+import { GROK_PROVIDER_NAME, GROK_SIGN_IN_METHOD, GrokKind, messages } from "./contract.ts";
 const STATUS_READ = ["info"] as const;
 const SETTINGS_READ = ["info", "models", "modelsRefreshedAt", "promptCache"] as const;
 const flow = flowOf(GrokKind);
@@ -34,11 +36,25 @@ function GrokSettings({ thing, held, readOnly }: ThingSettingsProps<typeof GrokK
 			<PromptCacheSettings promptCache={promptCache} provider={thing} set={manage?.setPromptCache}/>
 		</Stack>);
 }
+function GrokMake({ onState, blocked }: MakeProps<InputOf<typeof GrokKind>>) {
+    const { t } = useMessages(messages);
+    const [done, setDone] = useState<AttemptId | undefined>(undefined);
+    useMakeState(onState, () => done === undefined
+        ? { kind: "missing", line: t("signInNeeded") }
+        : { kind: "ready", input: { attempt: done } }, [done, t]);
+    return (<div data-grok-make={blocked ? "blocked" : ""} inert={blocked}>
+			<SignInResume value="started-here">
+				<SignInForm flow={flow} name={GROK_PROVIDER_NAME} onDone={setDone} onUndone={() => setDone(undefined)} methods={OAUTH} press="choices"/>
+			</SignInResume>
+		</div>);
+}
 export default defineFacet((_host, self) => {
     thingPage(self, GrokKind, {
         title: messages.message("kindTitle"),
         icon: AutoAwesomeIcon,
         views: [],
+        configuration: true,
+        make: { component: GrokMake },
         status: { component: GrokStatus, read: STATUS_READ },
         settings: { component: GrokSettings, read: SETTINGS_READ } });
     self.contribute(Translations, messages.translations);

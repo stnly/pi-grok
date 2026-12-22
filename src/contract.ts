@@ -1,5 +1,6 @@
 import type { Api, Model } from "@earendil-works/pi-roam/v1";
-import { obj } from "@earendil-works/pi-roam/v1";
+import { obj, opt } from "@earendil-works/pi-roam/v1";
+import { AttemptId } from "@earendil-works/pi-roam/v1/auth";
 import { type ModelId, type ModelInfo, ModelProvider, type ProviderTypeId } from "@earendil-works/pi-roam/v1/providers";
 import { piGrokPlugin } from "./plugin.ts";
 export const GROK_PROVIDER = "xai-oauth" as ProviderTypeId;
@@ -56,7 +57,7 @@ export const GrokKind = piGrokPlugin.thing("provider", {
     implements: ModelProvider,
     version: 1,
     seed: { name: GROK_PROVIDER_NAME, input: {} },
-    input: obj({}),
+    input: obj({ attempt: opt(AttemptId) }),
     ticks: {} });
 export const messages = piGrokPlugin.messages({
     en: {
