@@ -49,7 +49,7 @@ git clone https://github.com/stnly/pi-grok ~/.pi/agent/extensions/pi-grok
 ### Pi Roam install
 
 ```bash
-pi-roam plugin install git:github.com/stnly/pi-grok --yes
+pi-roam plugin install git:github.com/stnly/pi-grok@v0.13.1 --yes
 ```
 
 From a local checkout:
