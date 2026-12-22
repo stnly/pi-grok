@@ -109,6 +109,8 @@ If your organization enforces Zero Data Retention, `/xai-privacy` reports that t
 
 ## Search tools
 
+Both tools are available in pi and in Pi Roam. In Pi Roam they are offered as direct model tools while a session holds the xAI (pi-grok) model provider with Use.
+
 ### x_search
 
 The `x_search` tool lets any model search X. It is enabled by default. Disable it with:
