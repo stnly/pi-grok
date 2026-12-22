@@ -9,15 +9,13 @@ pi-grok is an xAI Grok OAuth provider for Pi Roam and [pi](https://pi.dev). Use 
 Log in once through your browser. Tokens refresh on their own. No API keys or billing setup. Credentials stay on your machine.
 
 <p align="center">
-  <a href="#pi-install">Pi install</a> &bull;
-  <a href="#pi-quick-start">Pi quick start</a> &bull;
-  <a href="#pi-roam-install">Pi Roam install</a> &bull;
-  <a href="#pi-roam-quick-start">Pi Roam quick start</a> &bull;
+  <a href="#pi-install">Pi</a> &bull;
+  <a href="#pi-roam-install">Pi Roam</a> &bull;
   <a href="#models">Models</a> &bull;
   <a href="#commands">Commands</a> &bull;
-  <a href="#search-tools">Search tools</a> &bull;
-  <a href="#configuration">Configuration</a> &bull;
-  <a href="#remote--ssh">Remote / SSH</a>
+  <a href="#search-tools">Search</a> &bull;
+  <a href="#configuration">Config</a> &bull;
+  <a href="#remote--ssh">SSH</a>
 </p>
 
 ## Requirements
